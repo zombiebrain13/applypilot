@@ -72,7 +72,7 @@ export function AuthCallbackClient() {
         <section className="ap-signin-pitch">
           <span className="ap-signin-eyebrow">ApplyPilot · Sign in</span>
           <h1>Opening your<br />dashboard.</h1>
-          <p className="ap-signin-pitch-sub">We&apos;re finishing the secure Supabase magic-link sign in.</p>
+          <p className="ap-signin-pitch-sub">We&apos;re finishing the secure Supabase email confirmation or magic-link sign in.</p>
         </section>
 
         <section className="ap-signin-card">
