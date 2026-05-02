@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { getCreditBalance } from "@/lib/store";
-import { isDevAuthBypassEnabled, setDevAuthCookie } from "@/lib/dev-auth";
+import { isDevAuthBypassEnabled, isProductionRuntime, setDevAuthCookie } from "@/lib/dev-auth";
 import { DEV_TEST_USER_ID } from "@/lib/demo-data";
+
+export const runtime = "nodejs";
 
 function safeNextUrl(request: Request) {
   const url = new URL(request.url);
@@ -21,14 +23,16 @@ async function createDevSession() {
     authMethod: "development"
   };
 
-  await setDevAuthCookie();
+  const cookieCreated = await setDevAuthCookie();
+  if (!cookieCreated) return null;
+
   const credits = await getCreditBalance(user);
 
   return { user, credits };
 }
 
 export async function GET(request: Request) {
-  if (process.env.NODE_ENV === "production") {
+  if (isProductionRuntime()) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
@@ -42,7 +46,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST() {
-  if (process.env.NODE_ENV === "production") {
+  if (isProductionRuntime()) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 

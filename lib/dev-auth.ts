@@ -18,8 +18,14 @@ type MaybeDevUser = {
   authMethod?: string | null;
 };
 
+export function isProductionRuntime() {
+  return process.env.NODE_ENV === "production";
+}
+
 export function isDevAuthBypassEnabled() {
-  return process.env.NODE_ENV === "development" && process.env.ENABLE_DEV_AUTH_BYPASS === "true";
+  return !isProductionRuntime()
+    && process.env.NODE_ENV === "development"
+    && process.env.ENABLE_DEV_AUTH_BYPASS === "true";
 }
 
 export function isDevelopmentTestUser(user?: MaybeDevUser | null) {
@@ -50,6 +56,8 @@ export async function getDevAuthenticatedUser() {
 }
 
 export async function setDevAuthCookie() {
+  if (!isDevAuthBypassEnabled()) return false;
+
   const cookieStore = await cookies();
   cookieStore.set(DEV_AUTH_COOKIE, DEV_AUTH_COOKIE_VALUE, {
     httpOnly: true,
@@ -58,6 +66,8 @@ export async function setDevAuthCookie() {
     path: "/",
     maxAge: 60 * 60 * 8
   });
+
+  return true;
 }
 
 export async function clearDevAuthCookies() {
