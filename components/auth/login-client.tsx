@@ -11,6 +11,20 @@ function safeNextPath(value: string | null) {
   return value;
 }
 
+function getAuthErrorMessage(errorMessage: string) {
+  const normalized = errorMessage.toLowerCase();
+
+  if (normalized.includes("rate limit")) {
+    return "Email limit reached. Supabase's default email sender only allows 2 login emails per hour. Wait a bit, or connect custom SMTP to send ApplyPilot emails normally.";
+  }
+
+  if (normalized.includes("email address not authorized")) {
+    return "This email is not authorized by Supabase's default test email sender. Add custom SMTP before inviting real users.";
+  }
+
+  return errorMessage;
+}
+
 export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -73,7 +87,7 @@ export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
     });
 
     setIsSending(false);
-    setMessage(error ? error.message : "Sign-in link sent. Check your email.");
+    setMessage(error ? getAuthErrorMessage(error.message) : "Sign-in link sent. Check your email.");
   }
 
   async function signOut() {
