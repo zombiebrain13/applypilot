@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RootAuthRedirect } from "@/components/auth/root-auth-redirect";
 
 const features = [
   {
@@ -30,6 +31,7 @@ const features = [
 export default function LandingPage() {
   return (
     <main className="ap-landing-page">
+      <RootAuthRedirect />
       <div className="ap-landing-wrap">
         <header className="ap-landing-topbar">
           <div className="ap-landing-brand">
