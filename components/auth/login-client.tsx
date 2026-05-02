@@ -15,20 +15,31 @@ function getAuthErrorMessage(errorMessage: string) {
   const normalized = errorMessage.toLowerCase();
 
   if (normalized.includes("rate limit")) {
-    return "Email limit reached. Supabase's default email sender only allows 2 login emails per hour. Wait a bit, or connect custom SMTP to send ApplyPilot emails normally.";
+    return "Too many email login links requested. Try password login or wait before requesting another link.";
   }
 
   if (normalized.includes("email address not authorized")) {
     return "This email is not authorized by Supabase's default test email sender. Add custom SMTP before inviting real users.";
   }
 
+  if (normalized.includes("invalid login credentials")) {
+    return "Email or password is incorrect.";
+  }
+
   return errorMessage;
 }
 
+type AuthTab = "sign-in" | "sign-up";
+
 export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
+  const [authTab, setAuthTab] = useState<AuthTab>("sign-in");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState("");
-  const [isSending, setIsSending] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSendingMagicLink, setIsSendingMagicLink] = useState(false);
   const [signedInEmail, setSignedInEmail] = useState("");
   const [isSigningOut, setIsSigningOut] = useState(false);
   const supabaseStatus = useMemo(() => getSupabaseBrowserConfigStatus(), []);
@@ -36,7 +47,7 @@ export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextUrl = safeNextPath(searchParams.get("next"));
-  const missingSupabaseMessage = "Auth email is not configured yet. Check .env.local and restart dev server.";
+  const missingSupabaseMessage = "Supabase URL or publishable key missing. Check .env.local and restart dev server.";
 
   useEffect(() => {
     if (process.env.NODE_ENV === "development") {
@@ -60,9 +71,113 @@ export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
     };
   }, [nextUrl, router, supabase]);
 
-  async function sendMagicLink() {
+  async function syncAndOpenDashboard() {
+    if (!supabase) return;
+
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+
+    if (token) {
+      await fetch("/api/auth/sync", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+    }
+
+    router.replace(nextUrl || "/dashboard");
+    router.refresh();
+  }
+
+  async function submitPasswordAuth() {
     if (process.env.NODE_ENV === "development") {
       console.log("Login submit clicked");
+    }
+
+    if (!supabase) {
+      setMessage(missingSupabaseMessage);
+      return;
+    }
+
+    const trimmedEmail = email.trim();
+    const trimmedName = fullName.trim();
+
+    if (!trimmedEmail) {
+      setMessage("Enter your email.");
+      return;
+    }
+
+    if (!password) {
+      setMessage("Enter your password.");
+      return;
+    }
+
+    if (authTab === "sign-up") {
+      if (!trimmedName) {
+        setMessage("Enter your full name.");
+        return;
+      }
+
+      if (password.length < 6) {
+        setMessage("Use a password with at least 6 characters.");
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        setMessage("Passwords do not match.");
+        return;
+      }
+    }
+
+    setIsSubmitting(true);
+    setMessage("");
+
+    if (authTab === "sign-in") {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: trimmedEmail,
+        password
+      });
+
+      if (error) {
+        setIsSubmitting(false);
+        setMessage(getAuthErrorMessage(error.message));
+        return;
+      }
+
+      await syncAndOpenDashboard();
+      setIsSubmitting(false);
+      return;
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email: trimmedEmail,
+      password,
+      options: {
+        data: {
+          full_name: trimmedName
+        },
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextUrl || "/dashboard")}`
+      }
+    });
+
+    if (error) {
+      setIsSubmitting(false);
+      setMessage(getAuthErrorMessage(error.message));
+      return;
+    }
+
+    if (data.session) {
+      await syncAndOpenDashboard();
+      setIsSubmitting(false);
+      return;
+    }
+
+    setIsSubmitting(false);
+    setMessage("Account created. Check your email to confirm, then sign in with your password.");
+  }
+
+  async function sendMagicLink() {
+    if (process.env.NODE_ENV === "development") {
+      console.log("Magic link clicked");
     }
 
     if (!supabase) {
@@ -75,7 +190,7 @@ export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
       return;
     }
 
-    setIsSending(true);
+    setIsSendingMagicLink(true);
     setMessage("");
 
     const trimmedEmail = email.trim();
@@ -86,7 +201,7 @@ export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
       }
     });
 
-    setIsSending(false);
+    setIsSendingMagicLink(false);
     setMessage(error ? getAuthErrorMessage(error.message) : "Sign-in link sent. Check your email.");
   }
 
@@ -113,7 +228,7 @@ export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
           </div>
         </Link>
         <div className="ap-signin-topbar-right">
-          <span className="ap-signin-hide-sm">Magic link login</span>
+          <span className="ap-signin-hide-sm">Password login</span>
           <Link href="/">Back to home →</Link>
         </div>
       </header>
@@ -159,7 +274,7 @@ export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
           <h2>Sign in to <em>ApplyPilot.</em></h2>
           <p className="ap-signin-sub">
             {supabase ? (
-              <>Enter your email and we&apos;ll send you a secure sign-in link.</>
+              <>Use email and password for faster testing. Magic links are available only when you request one.</>
             ) : (
               <>{missingSupabaseMessage}</>
             )}
@@ -184,30 +299,106 @@ export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
               </button>
             </div>
           ) : (
-            <form className="ap-signin-form" onSubmit={(event) => { event.preventDefault(); void sendMagicLink(); }}>
-            <label className="ap-signin-label" htmlFor="email">Email address</label>
-            <div className="ap-signin-input-wrap">
-              <input
-                id="email"
-                className="ap-signin-input"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                type="email"
-                placeholder="you@example.com"
-              />
-            </div>
+            <form className="ap-signin-form" onSubmit={(event) => { event.preventDefault(); void submitPasswordAuth(); }}>
+              <div className="ap-auth-tabs" role="tablist" aria-label="Authentication mode">
+                <button
+                  type="button"
+                  className={authTab === "sign-in" ? "active" : ""}
+                  onClick={() => { setAuthTab("sign-in"); setMessage(""); }}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  className={authTab === "sign-up" ? "active" : ""}
+                  onClick={() => { setAuthTab("sign-up"); setMessage(""); }}
+                >
+                  Sign Up
+                </button>
+              </div>
 
-            <button className="ap-signin-button" type="submit" disabled={!supabase || isSending}>
-              {isSending ? "Sending..." : "Send sign-in link"}
-              <span className="ap-signin-button-arrow">→</span>
-            </button>
+              {authTab === "sign-up" ? (
+                <>
+                  <label className="ap-signin-label" htmlFor="full-name">Full name</label>
+                  <div className="ap-signin-input-wrap" data-icon="Aa">
+                    <input
+                      id="full-name"
+                      className="ap-signin-input"
+                      value={fullName}
+                      onChange={(event) => setFullName(event.target.value)}
+                      type="text"
+                      autoComplete="name"
+                      placeholder="Your full name"
+                    />
+                  </div>
+                </>
+              ) : null}
 
-            {devAuthPanel}
+              <label className="ap-signin-label" htmlFor="email">Email address</label>
+              <div className="ap-signin-input-wrap" data-icon="✉">
+                <input
+                  id="email"
+                  className="ap-signin-input"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                />
+              </div>
 
-            <p className="ap-signin-sub">
-              New users receive exactly 1 free application credit. Returning users keep their existing balance.
-            </p>
-          </form>
+              <label className="ap-signin-label" htmlFor="password">Password</label>
+              <div className="ap-signin-input-wrap" data-icon="•">
+                <input
+                  id="password"
+                  className="ap-signin-input"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  type="password"
+                  autoComplete={authTab === "sign-in" ? "current-password" : "new-password"}
+                  placeholder={authTab === "sign-in" ? "Your password" : "Create a password"}
+                />
+              </div>
+
+              {authTab === "sign-up" ? (
+                <>
+                  <label className="ap-signin-label" htmlFor="confirm-password">Confirm password</label>
+                  <div className="ap-signin-input-wrap" data-icon="•">
+                    <input
+                      id="confirm-password"
+                      className="ap-signin-input"
+                      value={confirmPassword}
+                      onChange={(event) => setConfirmPassword(event.target.value)}
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder="Confirm password"
+                    />
+                  </div>
+                </>
+              ) : null}
+
+              <button className="ap-signin-button" type="submit" disabled={!supabase || isSubmitting}>
+                {isSubmitting ? (authTab === "sign-in" ? "Signing in..." : "Creating account...") : authTab === "sign-in" ? "Sign In" : "Create Account"}
+                <span className="ap-signin-button-arrow">→</span>
+              </button>
+
+              <div className="ap-signin-or-divider"><span>Optional</span></div>
+              <button
+                className="ap-signin-ghost-btn"
+                type="button"
+                disabled={!supabase || isSendingMagicLink}
+                onClick={() => void sendMagicLink()}
+              >
+                {isSendingMagicLink ? "Sending link..." : "Email me a sign-in link"}
+                <span className="ap-signin-ghost-btn-arrow">→</span>
+              </button>
+
+              {devAuthPanel}
+
+              <p className="ap-signin-sub">
+                New users receive exactly 1 free application credit. Returning users keep their existing balance.
+              </p>
+            </form>
           )}
 
           {message ? <p className="ap-signin-sub">{message}</p> : null}

@@ -2239,6 +2239,14 @@ select,
   box-shadow: 0 12px 28px rgba(10, 10, 10, 0.16);
 }
 
+.ap-auth-tabs button:disabled,
+.ap-signin-button:disabled,
+.ap-signin-ghost-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+  transform: none !important;
+}
+
 .ap-signin-label {
   display: block;
   margin-bottom: 8px;
@@ -2254,13 +2262,17 @@ select,
 }
 
 .ap-signin-input-wrap::before {
-  content: "✉";
+  content: attr(data-icon);
   position: absolute;
   left: 18px;
   top: 50%;
   transform: translateY(-50%);
   font-size: 14px;
   color: var(--ap-muted);
+}
+
+.ap-signin-input-wrap + .ap-signin-label {
+  margin-top: 14px;
 }
 
 .ap-signin-input {

@@ -239,7 +239,7 @@ export function ProfileClient() {
           <DetailRow label="Email" value={account?.email || authUser?.email} />
           <DetailRow label="Phone" value={account?.phone || authUser?.phone} />
           <DetailRow label="Account created" value={account?.createdAt ? formatDate(account.createdAt) : authUser?.createdAt ? formatDate(authUser.createdAt) : "Not available"} />
-          <DetailRow label="Auth method" value={account?.authMethod || authUser?.authMethod || "Email magic link"} />
+          <DetailRow label="Auth method" value={account?.authMethod || authUser?.authMethod || "Email"} />
         </div>
       </section>
 
