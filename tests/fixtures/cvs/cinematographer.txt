@@ -1,0 +1,12 @@
+Name: Maya Nair
+Email: maya.nair.test@example.com
+Phone: +91 98765 43211
+Location: Kochi, India
+Portfolio: https://mayanairfilms.example.com
+LinkedIn: https://linkedin.com/in/mayanairtest
+Role: Cinematographer
+Summary: Cinematographer with 6 years of experience shooting brand films, interviews, documentaries, commercials, and social campaigns.
+Skills: cinematography, lighting, camera operation, framing, interviews, brand films, documentaries
+Tools: Sony FX6, Blackmagic Pocket Cinema Camera, Canon C70, DaVinci Resolve, Premiere Pro
+Preferred Locations: India, UAE, Dubai, Singapore
+Remote Preference: Hybrid or on-site

@@ -1,0 +1,13 @@
+Name: Karan Shah
+Email: karan.shah.test@example.com
+Phone: +91 98765 43213
+Location: Pune, India
+GitHub: https://github.com/karanshahtest
+Portfolio: https://karanshah.dev
+LinkedIn: https://linkedin.com/in/karanshahtest
+Role: Frontend Developer
+Summary: Frontend developer with 3 years of experience building responsive web apps, dashboards, landing pages, and internal tools using React, Next.js, and Tailwind CSS.
+Skills: React, Next.js, TypeScript, JavaScript, responsive design, API integration, UI engineering
+Tools: React, Next.js, TypeScript, Tailwind CSS, GitHub, Vercel, Supabase
+Preferred Locations: Remote, India, Bangalore, UAE, Europe
+Remote Preference: Remote only

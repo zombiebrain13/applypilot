@@ -1,0 +1,12 @@
+Name: Steve Johnson
+Email: steve.johnson.test@example.com
+Phone: +91 98765 43219
+Location: Bangalore, India
+Portfolio: https://studioassist.netlify.app
+LinkedIn: https://linkedin.com/in/stevejohnsontest
+Role: AI Product Builder / Creative Technologist
+Summary: Creative technologist building AI-powered tools for job applications, portfolio analysis, and automated workflows.
+Skills: AI product building, prompt engineering, workflow design, frontend product thinking, creative direction, video production, portfolio analysis
+Tools: OpenAI API, Next.js, Tailwind CSS, Vercel, Netlify, Figma, GitHub, Supabase
+Preferred Locations: Bangalore, India, UAE, Europe, Worldwide remote
+Remote Preference: Remote allowed

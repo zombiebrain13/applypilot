@@ -1,0 +1,12 @@
+Name: Aisha Khan
+Email: aisha.khan.test@example.com
+Phone: +91 98765 43217
+Location: Hyderabad, India
+Portfolio: https://aishawrites.example.com
+LinkedIn: https://linkedin.com/in/aishakhantest
+Role: Content Writer
+Summary: Content writer with 3 years of experience writing blogs, landing pages, email campaigns, social copy, and product content.
+Skills: content writing, copywriting, SEO, blog writing, landing pages, email copy, brand voice, research
+Tools: Google Docs, Grammarly, Surfer SEO, WordPress, Notion, Ahrefs
+Preferred Locations: Remote, India, UK, Europe, Worldwide remote
+Remote Preference: Remote only

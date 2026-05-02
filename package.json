@@ -1,0 +1,50 @@
+{
+  "name": "applypilot",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "NEXT_TEST_WASM_DIR=\"$PWD/node_modules/@next/swc-wasm-nodejs\" next dev",
+    "prebuild": "node scripts/check-dev-auth-production.mjs && node scripts/check-localhost-urls.mjs && node scripts/check-client-secrets.mjs && node scripts/check-dependency-safety.mjs && node scripts/check-mass-assignment.mjs && node scripts/check-race-safety.mjs && node scripts/check-idor-rules.mjs",
+    "build": "NEXT_TEST_WASM_DIR=\"$PWD/node_modules/@next/swc-wasm-nodejs\" next build",
+    "start": "next start",
+    "lint": "node scripts/run-qa-static.mjs",
+    "typecheck": "tsc --noEmit",
+    "security:idor": "node scripts/check-idor-rules.mjs",
+    "security:urls": "node scripts/check-localhost-urls.mjs",
+    "security:secrets": "node scripts/check-client-secrets.mjs",
+    "security:dependencies": "node scripts/check-dependency-safety.mjs",
+    "security:dev-auth": "node scripts/check-dev-auth-production.mjs",
+    "security:mass-assignment": "node scripts/check-mass-assignment.mjs",
+    "security:race": "node scripts/check-race-safety.mjs",
+    "qa:static": "node scripts/run-qa-static.mjs",
+    "test:auto-apply": "node scripts/test-auto-apply-engine.mjs",
+    "qa:fixtures": "node scripts/check-qa-fixtures.mjs",
+    "qa": "pnpm typecheck && pnpm qa:static && pnpm build"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.8",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.511.0",
+    "next": "15.5.15",
+    "openai": "^6.35.0",
+    "pdf-parse": "^1.1.1",
+    "razorpay": "^2.9.6",
+    "react": "19.2.5",
+    "react-dom": "19.2.5"
+  },
+  "devDependencies": {
+    "@next/swc-wasm-nodejs": "15.5.15",
+    "@types/node": "^22.15.2",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.10",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.8.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss": "8.5.10"
+    }
+  }
+}

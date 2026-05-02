@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+  <body>
+    <form method="post" action="/jobs/123/apply">
+      <label for="first_name">First name</label>
+      <input id="first_name" name="first_name" required />
+      <label for="last_name">Last name</label>
+      <input id="last_name" name="last_name" required />
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required />
+      <label for="phone">Phone</label>
+      <input id="phone" name="phone" required />
+      <label for="resume">Resume/CV</label>
+      <input id="resume" name="resume" type="file" required />
+      <label for="cover_letter">Cover letter</label>
+      <textarea id="cover_letter" name="cover_letter"></textarea>
+      <button type="submit">Submit application</button>
+    </form>
+  </body>
+</html>

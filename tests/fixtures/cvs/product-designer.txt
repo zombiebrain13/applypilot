@@ -1,0 +1,12 @@
+Name: Rhea Kapoor
+Email: rhea.kapoor.test@example.com
+Phone: +91 98765 43212
+Location: Bangalore, India
+Portfolio: https://rheakapoor.design
+LinkedIn: https://linkedin.com/in/rheakapoortest
+Role: Product Designer
+Summary: Product designer with 5 years of experience designing SaaS dashboards, mobile apps, landing pages, user flows, and design systems.
+Skills: UX design, UI design, wireframing, prototyping, user research, design systems, SaaS dashboards
+Tools: Figma, FigJam, Notion, Framer, Miro, Jira
+Preferred Locations: Remote, India, Bangalore, Europe, Singapore
+Remote Preference: Remote allowed

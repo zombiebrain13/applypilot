@@ -1,0 +1,12 @@
+Name: Vikram Rao
+Email: vikram.rao.test@example.com
+Phone: +91 98765 43218
+Location: Bangalore, India
+Portfolio: https://vikramrao.pm
+LinkedIn: https://linkedin.com/in/vikramraotest
+Role: Product Manager
+Summary: Product manager with 6 years of experience building web and mobile products across fintech, SaaS, and consumer apps.
+Skills: product management, roadmap planning, user research, analytics, product strategy, stakeholder management, prioritization
+Tools: Jira, Notion, Figma, Mixpanel, Amplitude, Google Analytics, Slack
+Preferred Locations: India, Singapore, UAE, Europe, Remote
+Remote Preference: Remote allowed

@@ -1,0 +1,12 @@
+Name: Arjun Mehta
+Email: arjun.mehta.test@example.com
+Phone: +91 98765 43210
+Location: Bangalore, India
+Portfolio: https://arjunvideo.example.com
+LinkedIn: https://linkedin.com/in/arjunmehtatest
+Role: Video Editor
+Summary: Video editor with 4 years of experience editing social ads, YouTube videos, reels, product films, and brand campaigns.
+Skills: video editing, YouTube editing, reels, ad creatives, storytelling, sound design, subtitles, color correction
+Tools: Premiere Pro, After Effects, DaVinci Resolve, Photoshop
+Preferred Locations: Bangalore, Mumbai, India, Remote
+Remote Preference: Remote allowed

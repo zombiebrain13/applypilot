@@ -1,0 +1,12 @@
+Name: Dev Malhotra
+Email: dev.malhotra.test@example.com
+Phone: +91 98765 43216
+Location: Delhi, India
+Portfolio: https://devmotion.example.com
+LinkedIn: https://linkedin.com/in/devmalhotratest
+Role: Motion Designer
+Summary: Motion designer with 5 years of experience creating animated ads, explainer videos, product UI animations, title sequences, and social-first motion graphics.
+Skills: motion graphics, animation, explainer videos, kinetic typography, product animation, social ads
+Tools: After Effects, Illustrator, Photoshop, Premiere Pro, Cinema 4D, Figma
+Preferred Locations: Remote, India, Europe, UAE, Worldwide remote
+Remote Preference: Remote only

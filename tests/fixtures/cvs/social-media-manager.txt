@@ -1,0 +1,12 @@
+Name: Neha Iyer
+Email: neha.iyer.test@example.com
+Phone: +91 98765 43215
+Location: Chennai, India
+Portfolio: https://nehasocial.example.com
+LinkedIn: https://linkedin.com/in/nehaiyertest
+Role: Social Media Manager
+Summary: Social media manager with 4 years of experience managing Instagram, LinkedIn, YouTube Shorts, content calendars, and brand campaigns.
+Skills: social media strategy, content planning, copywriting, analytics, community management, reels, campaign execution
+Tools: Meta Business Suite, Canva, Notion, Google Analytics, Buffer, Later, CapCut
+Preferred Locations: India, Bangalore, Mumbai, Dubai, Remote
+Remote Preference: Remote allowed
