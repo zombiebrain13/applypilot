@@ -1,0 +1,12 @@
+Name: Sara Thomas
+Email: sara.thomas.test@example.com
+Phone: +91 98765 43214
+Location: Mumbai, India
+Portfolio: https://sarathomasproducer.example.com
+LinkedIn: https://linkedin.com/in/sarathomastest
+Role: Creative Producer
+Summary: Creative producer with 7 years of experience managing branded content, social campaigns, video shoots, and post-production workflows.
+Skills: creative production, video production, campaign planning, budgeting, scripting, shoot coordination, post-production management
+Tools: Notion, Google Workspace, Frame.io, Premiere Pro, Slack, Trello
+Preferred Locations: India, UAE, Dubai, Singapore, Remote
+Remote Preference: Remote allowed

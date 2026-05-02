@@ -1,0 +1,59 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+build/
+dist/
+
+# production
+.vercel/
+.netlify/
+
+# env files / secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+
+# Supabase local files if any
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+.idea/
+
+# testing / coverage
+coverage/
+.playwright/
+test-results/
+
+# cache
+.cache/
+.turbo/
+.eslintcache
+*.tsbuildinfo
+
+# uploads / local files
+uploads/
+tmp/
+temp/

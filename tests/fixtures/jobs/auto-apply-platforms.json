@@ -1,0 +1,42 @@
+[
+  {
+    "platform": "Greenhouse",
+    "jobUrl": "https://boards.greenhouse.io/example/jobs/123",
+    "expectedMinimumMode": "browser_assisted_apply_until_real_submit_is_verified"
+  },
+  {
+    "platform": "Lever",
+    "jobUrl": "https://jobs.lever.co/example/123",
+    "expectedMinimumMode": "browser_assisted_apply_until_real_submit_is_verified"
+  },
+  {
+    "platform": "Ashby",
+    "jobUrl": "https://jobs.ashbyhq.com/example/123",
+    "expectedMinimumMode": "browser_assisted_apply_until_real_submit_is_verified"
+  },
+  {
+    "platform": "Workable",
+    "jobUrl": "https://apply.workable.com/example/j/123",
+    "expectedMinimumMode": "browser_assisted_apply_until_real_submit_is_verified"
+  },
+  {
+    "platform": "DailyRemote",
+    "jobUrl": "https://dailyremote.com/remote-job/example-123",
+    "expectedMode": "browser_assisted_apply_or_manual_submit_required"
+  },
+  {
+    "platform": "LinkedIn",
+    "jobUrl": "https://www.linkedin.com/jobs/view/123",
+    "expectedMode": "manual_submit_required"
+  },
+  {
+    "platform": "Indeed",
+    "jobUrl": "https://www.indeed.com/viewjob?jk=123",
+    "expectedMode": "manual_submit_required"
+  },
+  {
+    "platform": "Generic",
+    "jobUrl": "https://company.example.com/careers/job-123",
+    "expectedMode": "browser_assisted_apply_or_manual_submit_required"
+  }
+]

@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <body>
+    <form method="post" action="/apply">
+      <input name="name" aria-label="Full name" required />
+      <input name="email" aria-label="Email" required />
+      <input name="phone" aria-label="Phone" />
+      <input name="urls[LinkedIn]" aria-label="LinkedIn" />
+      <input name="urls[Portfolio]" aria-label="Portfolio" />
+      <input name="resume" aria-label="Resume upload" type="file" required />
+      <textarea name="comments" aria-label="Why are you interested?"></textarea>
+      <button type="submit">Submit application</button>
+    </form>
+  </body>
+</html>
