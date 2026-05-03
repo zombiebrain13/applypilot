@@ -49,6 +49,12 @@ export async function getDevAuthenticatedUser() {
     email: "test@applypilot.local",
     fullName: "Test User",
     phone: null,
+    currentLocation: null,
+    portfolioUrl: null,
+    linkedinUrl: null,
+    githubUrl: null,
+    preferredLocations: null,
+    remotePreference: null,
     avatarUrl: null,
     createdAt: null,
     authMethod: "development"

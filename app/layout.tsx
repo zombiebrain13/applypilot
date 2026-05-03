@@ -3,7 +3,12 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "ApplyPilot",
-  description: "AI-assisted job application copilot for scoring, pitching, batching, and tracking applications."
+  description: "AI-assisted job application copilot for scoring, pitching, batching, and tracking applications.",
+  icons: {
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    shortcut: "/favicon.svg",
+    apple: "/apple-touch-icon.svg"
+  }
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

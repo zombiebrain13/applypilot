@@ -49,6 +49,12 @@ type ProfileApiResponse = {
     email?: string;
     fullName?: string | null;
     phone?: string | null;
+    currentLocation?: string | null;
+    portfolioUrl?: string | null;
+    linkedinUrl?: string | null;
+    githubUrl?: string | null;
+    preferredLocations?: string | null;
+    remotePreference?: string | null;
     avatarUrl?: string | null;
     createdAt?: string | null;
     authMethod?: string | null;
@@ -83,7 +89,13 @@ function authApplicationSeed(authUser: ApplyPilotUser | null, account?: ProfileA
   return {
     fullName: cleanText(account?.fullName) || cleanText(authUser?.fullName),
     email: cleanText(account?.email) || cleanText(authUser?.email),
-    phone: cleanText(account?.phone) || cleanText(authUser?.phone)
+    phone: cleanText(account?.phone) || cleanText(authUser?.phone),
+    currentLocation: cleanText(account?.currentLocation) || cleanText(authUser?.currentLocation),
+    portfolioUrl: cleanText(account?.portfolioUrl) || cleanText(authUser?.portfolioUrl),
+    linkedinUrl: cleanText(account?.linkedinUrl) || cleanText(authUser?.linkedinUrl),
+    githubUrl: cleanText(account?.githubUrl) || cleanText(authUser?.githubUrl),
+    preferredLocations: cleanText(account?.preferredLocations) || cleanText(authUser?.preferredLocations),
+    remotePreference: cleanText(account?.remotePreference) || cleanText(authUser?.remotePreference)
   };
 }
 
@@ -92,7 +104,15 @@ function fillMissingApplicationDetails(base: ApplicationDetails, seed: Partial<A
     ...base,
     fullName: cleanText(base.fullName) || cleanText(seed.fullName),
     email: cleanText(base.email) || cleanText(seed.email),
-    phone: cleanText(base.phone) || cleanText(seed.phone)
+    phone: cleanText(base.phone) || cleanText(seed.phone),
+    currentLocation: cleanText(base.currentLocation) || cleanText(seed.currentLocation),
+    portfolioUrl: cleanText(base.portfolioUrl) || cleanText(seed.portfolioUrl),
+    linkedinUrl: cleanText(base.linkedinUrl) || cleanText(seed.linkedinUrl),
+    githubUrl: cleanText(base.githubUrl) || cleanText(seed.githubUrl),
+    preferredLocations: cleanText(base.preferredLocations) || cleanText(seed.preferredLocations),
+    remotePreference: cleanText(base.remotePreference) && base.remotePreference !== "Remote allowed"
+      ? base.remotePreference
+      : cleanText(seed.remotePreference) || base.remotePreference || "Remote allowed"
   });
 }
 
@@ -144,7 +164,7 @@ export function ProfileClient() {
     );
     setProfile(localProfile);
     setDetails(seededDetails);
-    if (!storedDetails && (seededDetails.fullName || seededDetails.email || seededDetails.phone)) {
+    if (!storedDetails && (seededDetails.fullName || seededDetails.email || seededDetails.phone || seededDetails.currentLocation || seededDetails.portfolioUrl || seededDetails.linkedinUrl)) {
       setStoredApplicationDetails(seededDetails);
     }
     setJobCount(getStoredLiveJobs().length);

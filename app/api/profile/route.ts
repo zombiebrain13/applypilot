@@ -66,6 +66,12 @@ export async function GET(request: NextRequest) {
       email: user.email,
       fullName: user.fullName,
       phone: user.phone || null,
+      currentLocation: user.currentLocation || null,
+      portfolioUrl: user.portfolioUrl || null,
+      linkedinUrl: user.linkedinUrl || null,
+      githubUrl: user.githubUrl || null,
+      preferredLocations: user.preferredLocations || null,
+      remotePreference: user.remotePreference || null,
       avatarUrl: user.avatarUrl || null,
       createdAt: accountCreatedAt,
       authMethod: user.authMethod || "email"
