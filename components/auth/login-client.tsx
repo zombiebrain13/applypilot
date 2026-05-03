@@ -156,32 +156,38 @@ export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
       return;
     }
 
-    const { data, error } = await supabase.auth.signUp({
-      email: trimmedEmail,
-      password,
-      options: {
-        data: {
-          full_name: trimmedName,
-          name: trimmedName
-        },
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextUrl || "/dashboard")}`
-      }
+    const signupResponse = await fetch("/api/auth/password-signup", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        fullName: trimmedName,
+        email: trimmedEmail,
+        password,
+        confirmPassword
+      })
     });
 
-    if (error) {
+    const signupPayload = await signupResponse.json().catch(() => ({}));
+
+    if (!signupResponse.ok) {
       setIsSubmitting(false);
-      setMessage(getAuthErrorMessage(error.message));
+      setMessage(getAuthErrorMessage(signupPayload.error || "Could not create account."));
       return;
     }
 
-    if (data.session) {
-      await syncAndOpenDashboard();
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: trimmedEmail,
+      password
+    });
+
+    if (signInError) {
       setIsSubmitting(false);
+      setMessage(`Account created, but sign in failed: ${getAuthErrorMessage(signInError.message)}`);
       return;
     }
 
+    await syncAndOpenDashboard();
     setIsSubmitting(false);
-    setMessage("Account created, but Supabase requires email confirmation before password sign-in. Open the confirmation email. If emails are rate-limited while testing, disable email confirmation in Supabase Auth or configure custom SMTP.");
   }
 
   async function sendMagicLink() {
