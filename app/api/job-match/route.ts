@@ -5,7 +5,6 @@ import { allowOpenAIMockFallback, hasOpenAIKeyConfigured } from "@/lib/openai";
 import { enforceRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { unexpectedFieldsResponse, validateAllowedBody } from "@/lib/security/allowlist";
 import { fetchSafeExternalUrl, UnsafeUrlError } from "@/lib/security/url-safety";
-import { consumeApplicationCredits, getCreditBalance } from "@/lib/store";
 import { JobMatchProfile } from "@/lib/types";
 
 const ALLOWED_JOB_MATCH_FIELDS = ["profile", "jobPreferences", "jobUrl", "jobDescription"] as const;
@@ -106,31 +105,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Paste a job description or add a readable job URL." }, { status: 400 });
     }
 
-    const creditStatus = await getCreditBalance(user);
-
-    if (!creditStatus.configured) {
-      return NextResponse.json(
-        {
-          error: "No application credits remaining",
-          message: "Credit wallet setup requires Supabase database setup.",
-          credits: creditStatus
-        },
-        { status: 403 }
-      );
-    }
-
-    if (creditStatus.totalCredits <= 0) {
-      return NextResponse.json(
-        {
-          error: "No application credits remaining",
-          message: "You’ve used your free application. Buy credits to continue.",
-          credits: creditStatus
-        },
-        { status: 402 }
-      );
-    }
-
-    const idempotencyKey = `job_match:${user.id}:${jobUrl || jobDescription.slice(0, 160)}`;
     let responsePayload: Response;
 
     if (!hasOpenAIKeyConfigured()) {
@@ -160,21 +134,6 @@ export async function POST(request: NextRequest) {
           }
         });
       }
-    }
-
-    const creditResult = await consumeApplicationCredits(
-      1,
-      `Application kit generated for ${jobUrl || "pasted job description"}`,
-      user,
-      idempotencyKey
-    );
-
-    if (!creditResult.ok) {
-      return NextResponse.json({
-        ...creditResult,
-        error: "No application credits remaining",
-        message: creditResult.message || "You’ve used your free application. Buy credits to continue."
-      }, { status: creditResult.credits.totalCredits <= 0 ? 402 : 403 });
     }
 
     return responsePayload;

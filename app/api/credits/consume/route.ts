@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     validateAllowedBody(body, ALLOWED_CREDIT_CONSUME_FIELDS);
     const reason = typeof body.reason === "string" && body.reason.trim()
       ? body.reason.trim()
-      : "Application kit generated";
+      : "Application flow started";
     const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim()
       ? body.idempotencyKey.trim().slice(0, 240)
       : `application_credit:${user.id}:${crypto.randomUUID()}`;
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         ...result,
         error: "No application credits remaining",
-        message: result.message || "You’ve used your free application. Buy credits to continue."
+        message: result.message || "You’ve used your free application. Buy credits to apply with prepared kits."
       }, { status: result.credits.totalCredits <= 0 ? 402 : 400 });
     }
 

@@ -54,10 +54,11 @@ Use a local dev server and a fake account or development test login only. Do not
 - Confirm dev test user does not get a real Supabase free credit.
 - Confirm CV/profile analysis does not consume credit.
 - Confirm job search does not consume credit.
-- Generate one application kit and confirm credit decreases by 1.
-- At 0 credits, confirm kit/apply is blocked with: `You’ve used your free application. Buy credits to continue.`
+- Generate one application kit and confirm credit does not decrease.
+- Start Apply Assist / Fill Application / Auto Apply or Copy Full Kit and confirm credit decreases by 1.
+- At 0 credits, confirm apply/copy actions are blocked with: `You’ve used your free application. Buy credits to apply with prepared kits.`
 - Log out/in and confirm no extra free credit is granted.
-- Double-click Generate Kit and confirm only one credit is consumed.
+- Double-click Apply Assist / Fill Application and confirm only one credit is consumed.
 
 ## CV Extraction
 
@@ -100,7 +101,7 @@ Use a local dev server and a fake account or development test login only. Do not
 - Confirm kit uses candidate details and job details.
 - Confirm generated copy does not include `[Your Name]`.
 - Confirm generated copy avoids generic language like `passionate` unless unavoidable.
-- Confirm credit is consumed only when kit/apply action succeeds.
+- Confirm credit is consumed only when Copy Full Kit / Apply Assist / Fill Application / Auto Apply succeeds.
 
 ## Auto Apply Modes
 
@@ -135,7 +136,7 @@ Do not actually submit real applications in tests.
 - Confirm anonymous users cannot access dashboard data.
 - Confirm client cannot update `user_id`, credits, role, payment status, or submitted status.
 - Confirm duplicate free-credit grant gives only 1 credit.
-- Confirm duplicate kit generation consumes only 1 credit.
+- Confirm duplicate apply/fill actions consume only 1 credit.
 - Confirm duplicate payment verification does not add credits twice.
 - Confirm rate limiting works on expensive endpoints.
 - Confirm HTTP 429 shows a friendly message.

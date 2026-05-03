@@ -3,7 +3,7 @@ import { detectAutoApplyMode } from "@/lib/auto-apply-engine";
 import { isOwnershipError, ownershipErrorResponse, requireOwnedApplication } from "@/lib/auth/ownership";
 import { getAuthenticatedUser, unauthorizedResponse } from "@/lib/auth-server";
 import { runAutoApply } from "@/lib/auto-apply-engine";
-import { ensureSavedApplication, hasExistingApplicationKit, updateSavedApplicationStatus } from "@/lib/applications/ensure-saved-application";
+import { ensureSavedApplication, updateSavedApplicationStatus } from "@/lib/applications/ensure-saved-application";
 import { enforceRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { sanitizeAutoApplyBody } from "@/lib/security/auto-apply-payload";
 import { acquireServerActionLock, releaseServerActionLock } from "@/lib/server-action-lock";
@@ -89,26 +89,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Could not save this job. Please try again." }, { status: 400 });
     }
 
-    const existingPaidKit = await hasExistingApplicationKit(user.id, body.job.jobUrl);
+    const applicationCreditRef = body.job.jobUrl || preSaved.applicationId;
+    const creditResult = await consumeApplicationCredits(
+      1,
+      `Application flow started for ${body.job.company || "company"} ${body.job.title || "job"}`,
+      user,
+      `application_flow:${applicationCreditRef}`
+    );
 
-    if (!existingPaidKit) {
-      const creditResult = await consumeApplicationCredits(
-        1,
-        `Application kit generated for ${body.job.company || "company"} ${body.job.title || "job"}`,
-        user,
-        `application_kit:${preSaved.applicationId}`
-      );
-
-      if (!creditResult.ok) {
-        return NextResponse.json({
-          ...creditResult,
-          error: "No application credits remaining",
-          message: creditResult.message || "You’ve used your free application. Buy credits to continue."
-        }, { status: creditResult.credits.totalCredits <= 0 ? 402 : 403 });
-      }
+    if (!creditResult.ok) {
+      return NextResponse.json({
+        ...creditResult,
+        error: "No application credits remaining",
+        message: creditResult.message || "You’ve used your free application. Buy credits to apply with prepared kits."
+      }, { status: creditResult.credits.totalCredits <= 0 ? 402 : 403 });
     }
 
-    const saved = existingPaidKit ? preSaved : await ensureSavedApplication(body.job, user.id).catch((error) => {
+    const saved = await ensureSavedApplication(body.job, user.id).catch((error) => {
       console.error("[auto-apply] Could not save live job before Auto Apply", error);
       return null;
     });
