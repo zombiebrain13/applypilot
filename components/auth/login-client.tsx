@@ -15,15 +15,23 @@ function getAuthErrorMessage(errorMessage: string) {
   const normalized = errorMessage.toLowerCase();
 
   if (normalized.includes("rate limit")) {
-    return "Too many email login links requested. Try password login or wait before requesting another link.";
+    return "Too many Supabase auth emails were requested. Try password login if your email is already confirmed, or wait before requesting another link. For real users, connect custom SMTP so emails come from ApplyPilot.";
   }
 
   if (normalized.includes("email address not authorized")) {
     return "This email is not authorized by Supabase's default test email sender. Add custom SMTP before inviting real users.";
   }
 
+  if (normalized.includes("email not confirmed") || normalized.includes("email_not_confirmed")) {
+    return "Email is not confirmed yet. Open the Supabase confirmation email first, or turn off email confirmation in Supabase Auth while testing locally.";
+  }
+
   if (normalized.includes("invalid login credentials")) {
-    return "Email or password is incorrect.";
+    return "Email or password is incorrect. If you just signed up, confirm your email first before password sign-in.";
+  }
+
+  if (normalized.includes("already registered") || normalized.includes("user already")) {
+    return "This email already has an account. Use Sign In with its password, or request the email sign-in link if no password was set.";
   }
 
   return errorMessage;
@@ -185,7 +193,7 @@ export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
     }
 
     setIsSubmitting(false);
-    setMessage("Account created. Check your email to confirm, then sign in with your password.");
+    setMessage("Account created, but Supabase requires email confirmation before password sign-in. Open the confirmation email. If emails are rate-limited while testing, disable email confirmation in Supabase Auth or configure custom SMTP.");
   }
 
   async function sendMagicLink() {
