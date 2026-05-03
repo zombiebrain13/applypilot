@@ -260,7 +260,7 @@ export async function consumeApplicationCredits(
 
     return {
       ok: false,
-      message: devResult ? "You’ve used your free application. Buy credits to continue." : "Credit wallet setup requires Supabase secret key.",
+      message: devResult ? "You’ve used your free application. Buy credits to apply with prepared kits." : "Credit wallet setup requires Supabase secret key.",
       credits: devResult?.credits || credits
     };
   }
@@ -298,7 +298,7 @@ export async function consumeApplicationCredits(
     const fresh = await getCreditBalance(user);
     return {
       ok: false,
-      message: "You’ve used your free application. Buy credits to continue.",
+      message: "You’ve used your free application. Buy credits to apply with prepared kits.",
       credits: fresh
     };
   }
@@ -311,7 +311,7 @@ export async function consumeApplicationCredits(
   return {
     ok: true,
     message: result.idempotent
-      ? "Application kit already prepared. No extra credit used."
+      ? "Application flow already unlocked. No extra credit used."
       : `${creditsToUse} application credit${creditsToUse === 1 ? "" : "s"} used.`,
     credits: fresh
   };

@@ -31,8 +31,8 @@ const checks = [
     message: "Credit consume route must accept and forward idempotencyKey."
   },
   {
-    ok: dashboardFlow.includes("applicationCreditKey"),
-    message: "Frontend kit generation must send stable application idempotency keys."
+    ok: dashboardFlow.includes("applicationFlowCreditKey"),
+    message: "Frontend apply actions must send stable application-flow idempotency keys."
   }
 ];
 

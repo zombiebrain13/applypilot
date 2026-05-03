@@ -317,9 +317,9 @@ assert("Fill tests", "submitted payload includes CV filename", postLog[0]?.body.
 const support = await detectAutoApplySupport(urlFor("/generic"), "generic company form");
 assert("Platform detection", "generic mock support is fill-supported", support.applicationMode === "browser_assisted_apply", support.reason);
 
-assert("Credit tests", "auto apply route consumes with application idempotency key", /consumeApplicationCredits[\s\S]*application_kit:\$\{preSaved\.applicationId\}/.test(sourceFiles.route));
-assert("Credit tests", "submit route consumes with application idempotency key", /consumeApplicationCredits[\s\S]*application_kit:\$\{preSaved\.applicationId\}/.test(sourceFiles.submitRoute));
-assert("Credit tests", "existing paid kit skips second charge", sourceFiles.route.includes("hasExistingApplicationKit") && sourceFiles.submitRoute.includes("hasExistingApplicationKit"));
+assert("Credit tests", "auto apply route consumes with application-flow idempotency key", /consumeApplicationCredits[\s\S]*application_flow:\$\{applicationCreditRef\}/.test(sourceFiles.route));
+assert("Credit tests", "submit route consumes with application-flow idempotency key", /consumeApplicationCredits[\s\S]*application_flow:\$\{applicationCreditRef\}/.test(sourceFiles.submitRoute));
+assert("Credit tests", "kit generation does not decide credit usage", !sourceFiles.route.includes("hasExistingApplicationKit") && !sourceFiles.submitRoute.includes("hasExistingApplicationKit"));
 assert("Credit tests", "server lock prevents duplicate action", sourceFiles.route.includes("acquireServerActionLock") && sourceFiles.submitRoute.includes("acquireServerActionLock"));
 
 assert("UI tests", "Auto Apply button label", sourceFiles.flow.includes('return "Auto Apply";'));

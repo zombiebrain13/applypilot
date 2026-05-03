@@ -774,9 +774,9 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
     }
   }
 
-  function applicationCreditKey(job: LiveJobResult) {
+  function applicationFlowCreditKey(job: LiveJobResult) {
     const stableJobRef = job.jobUrl || `${job.company}:${job.title}:${job.location || ""}`;
-    return `application_kit:${stableJobRef}`;
+    return `application_flow:${stableJobRef}`;
   }
 
   function hasUnlockedApplicationKit(job: LiveJobResult) {
@@ -784,15 +784,10 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
   }
 
   function lockedCreditMessage() {
-    return "You’ve used your free application. Buy credits to generate application kits.";
+    return "You’ve used your free application. Buy credits to apply with prepared kits.";
   }
 
   async function consumeCredits(reason: string, idempotencyKey: string) {
-    if (!creditsLoading && credits.totalCredits <= 0) {
-      setMessage(lockedCreditMessage());
-      return false;
-    }
-
     const response = await fetch("/api/credits/consume", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...await getAuthHeaders() },
@@ -803,11 +798,18 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
     if (payload.credits) setCredits(payload.credits);
 
     if (!response.ok || !payload.ok) {
-      setMessage(getApiErrorMessage(response, payload, "You’ve used your free application. Buy credits to continue."));
+      setMessage(getApiErrorMessage(response, payload, lockedCreditMessage()));
       return false;
     }
 
     return true;
+  }
+
+  async function consumeApplicationFlowCredit(job: LiveJobResult) {
+    return consumeCredits(
+      `Application flow started for ${job.company} ${job.title}`,
+      applicationFlowCreditKey(job)
+    );
   }
 
   function toggleJobForApply(job: LiveJobResult) {
@@ -841,27 +843,18 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
     const uniqueIds = Array.from(new Set(ids));
     const jobsToPrepare = jobs.filter((job) => uniqueIds.includes(job.id));
     const newJobIdsToPrepare = uniqueIds.filter((id) => !preparedJobIds.includes(id));
+    const newExistingJobIdsToPrepare = jobsToPrepare
+      .filter((job) => newJobIdsToPrepare.includes(job.id))
+      .map((job) => job.id);
 
     if (!jobsToPrepare.length) {
       setMessage("Select at least one job first.");
       return;
     }
 
-    const creditedJobIds: string[] = [];
-
-    for (const job of jobsToPrepare.filter((item) => newJobIdsToPrepare.includes(item.id))) {
-      const hasCredits = await consumeCredits(
-        `Application kit generated for ${job.company} ${job.title}`,
-        applicationCreditKey(job)
-      );
-
-      if (!hasCredits) break;
-      creditedJobIds.push(job.id);
-    }
-
     const idsReadyForKit = Array.from(new Set([
       ...uniqueIds.filter((id) => preparedJobIds.includes(id)),
-      ...creditedJobIds
+      ...newExistingJobIdsToPrepare
     ]));
 
     if (!idsReadyForKit.length) {
@@ -884,7 +877,7 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
     setStoredLiveJobs(nextJobs);
     updatePreparedJobIds(nextPreparedIds);
     setSelectedJobId(idsReadyForKit[0] || selectedJobId);
-    setMessage(`${idsReadyForKit.length} selected job${idsReadyForKit.length === 1 ? "" : "s"} prepared. Review the kit, then apply or submit manually.`);
+    setMessage(`${idsReadyForKit.length} selected job${idsReadyForKit.length === 1 ? "" : "s"} prepared. Review first. One credit is used only when you apply, fill, or copy the full kit.`);
   }
 
   function prepareSelectedJobs() {
@@ -1121,7 +1114,12 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
   async function copySelectedKit(job: LiveJobResult) {
     if (!hasUnlockedApplicationKit(job)) {
       setSelectedJobId(job.id);
-      setMessage("Application kit locked. Use 1 application credit to generate this kit.");
+      setMessage("Prepare this kit first. One credit is used only when you apply, fill, or copy the full kit.");
+      return;
+    }
+
+    const hasCredits = await consumeApplicationFlowCredit(job);
+    if (!hasCredits) {
       return;
     }
 
@@ -1147,7 +1145,7 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
         <div key={job.id} ref={job.id === selectedJobId ? selectedKitRef : undefined} className="jm-panel muted readable-card">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="jm-queue-title mb-2">Application kit locked</p>
+              <p className="jm-queue-title mb-2">Application kit preview</p>
               <p className="text-sm text-slate-600">Role: {job.title}</p>
               <p className="mt-1 text-xs text-slate-600">Company: {job.company}</p>
               <p className="mt-1 text-xs text-slate-600">Location: {job.location}</p>
@@ -1158,19 +1156,19 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
             </span>
           </div>
 
-          <p className="mt-4 text-sm font-semibold text-slate-700">Use 1 application credit to generate this kit.</p>
+          <p className="mt-4 text-sm font-semibold text-slate-700">Prepare this kit for free. One credit is used when you apply.</p>
           <p className="mt-2 text-xs leading-5 text-slate-600">
-            Resume bullets, cover letter, recruiter message, application answers, Auto Apply, Fill Application, and Copy Full Kit stay locked until a credit is used.
+            You can review the tailored resume bullets, cover letter, recruiter message, and answers before spending a credit. Copy Full Kit, Auto Apply, Fill Application, and Apply Assist use 1 credit.
           </p>
 
           <div className="jm-action-row">
             <button
               type="button"
               className="jm-copy-btn disabled:cursor-not-allowed disabled:opacity-45"
-              disabled={creditsLoading || credits.totalCredits <= 0}
+              disabled={creditsLoading}
               onClick={() => void prepareJobsByIds([job.id])}
             >
-              Generate Kit
+              Prepare Kit
             </button>
             <button
               aria-label={`Open ${job.title}`}
@@ -1186,7 +1184,7 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
           {!creditsLoading && credits.totalCredits <= 0 ? (
             <div className="mt-4 rounded-[18px] border border-slate-200 bg-white/70 p-4">
               <p className="text-sm font-semibold text-slate-700">
-                {credits.isDevTestAccount ? "Local dev account has 0 credits. Add a test credit to generate this kit." : lockedCreditMessage()}
+                {credits.isDevTestAccount ? "Local dev account has 0 credits. You can prepare kits, but applying needs a test credit." : lockedCreditMessage()}
               </p>
               <div className="mt-3 flex flex-wrap gap-3">
                 {credits.isDevTestAccount ? (
@@ -1363,11 +1361,22 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
     trackApplication(job, note, status);
   }
 
-  async function runApplyAssist(job: LiveJobResult, status: LiveJobResult["status"] = "manual_submit_required") {
+  async function runApplyAssist(
+    job: LiveJobResult,
+    status: LiveJobResult["status"] = "manual_submit_required",
+    options: { consumeCredit?: boolean } = {}
+  ) {
     if (!hasUnlockedApplicationKit(job)) {
       setSelectedJobId(job.id);
-      setMessage("Application kit locked. Use 1 application credit to generate this kit.");
+      setMessage("Prepare this kit first. One credit is used only when you apply, fill, or copy the full kit.");
       return;
+    }
+
+    if (options.consumeCredit !== false) {
+      const hasCredits = await consumeApplicationFlowCredit(job);
+      if (!hasCredits) {
+        return;
+      }
     }
 
     const copyResult = await copyValue(
@@ -1402,12 +1411,12 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
   async function runAutoApplyEngine(job: LiveJobResult, action: "prepare" | "confirm_submit", userApprovedSubmit = false) {
     if (!hasUnlockedApplicationKit(job)) {
       setSelectedJobId(job.id);
-      setMessage("Application kit locked. Use 1 application credit to generate this kit.");
+      setMessage("Prepare this kit first. One credit is used only when you apply, fill, or copy the full kit.");
       return {
         response: null,
         payload: {
           ok: false,
-          message: "Application kit locked. Use 1 application credit to generate this kit."
+          message: "Prepare this kit first. One credit is used only when you apply, fill, or copy the full kit."
         }
       };
     }
@@ -1473,7 +1482,7 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
     setSelectedJobId(job.id);
 
     if (!hasUnlockedApplicationKit(job)) {
-      setMessage("Application kit locked. Use 1 application credit to generate this kit.");
+      setMessage("Prepare this kit first. One credit is used only when you apply, fill, or copy the full kit.");
       return;
     }
 
@@ -1509,8 +1518,9 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
     }
 
     if (mode === "browser_assisted_apply") {
-      await runAutoApplyEngine(job, "prepare");
-      await runApplyAssist(job, "filling_form");
+      const result = await runAutoApplyEngine(job, "prepare");
+      if (!result.response?.ok) return;
+      await runApplyAssist(job, "filling_form", { consumeCredit: false });
       return;
     }
 
@@ -1529,7 +1539,7 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
     }
 
     if (!hasUnlockedApplicationKit(job)) {
-      setMessage("Application kit locked. Use 1 application credit to generate this kit.");
+      setMessage("Prepare this kit first. One credit is used only when you apply, fill, or copy the full kit.");
       return;
     }
 
@@ -1558,7 +1568,7 @@ export function ApplyPilotFlow({ jobSearchConnected, initialProfile }: ApplyPilo
         <section className="card readable-card p-4">
           <p className="text-sm font-semibold text-slate-100">
             {credits.isDevTestAccount
-              ? "Local dev account has 0 credits. Add a test credit to continue testing."
+              ? "Local dev account has 0 credits. You can prepare kits, but applying needs a test credit."
               : lockedCreditMessage()}
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
