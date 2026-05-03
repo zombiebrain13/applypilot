@@ -6,6 +6,12 @@ export type AuthenticatedUser = {
   email: string;
   fullName: string | null;
   phone?: string | null;
+  currentLocation?: string | null;
+  portfolioUrl?: string | null;
+  linkedinUrl?: string | null;
+  githubUrl?: string | null;
+  preferredLocations?: string | null;
+  remotePreference?: string | null;
   avatarUrl?: string | null;
   createdAt?: string | null;
   authMethod?: string | null;
@@ -36,6 +42,12 @@ export async function getAuthenticatedUser(request: Request): Promise<Authentica
         email: data.user.email || `${data.user.id}@applypilot.local`,
         fullName: firstString(metadata.full_name, metadata.name),
         phone: firstString(metadata.phone),
+        currentLocation: firstString(metadata.current_location, metadata.currentLocation, metadata.location),
+        portfolioUrl: firstString(metadata.portfolio_url, metadata.portfolioUrl, metadata.website),
+        linkedinUrl: firstString(metadata.linkedin_url, metadata.linkedinUrl),
+        githubUrl: firstString(metadata.github_url, metadata.githubUrl),
+        preferredLocations: firstString(metadata.preferred_locations, metadata.preferredLocations),
+        remotePreference: firstString(metadata.remote_preference, metadata.remotePreference),
         avatarUrl: firstString(metadata.avatar_url),
         createdAt: data.user.created_at || null,
         authMethod: firstString(appMetadata.provider) || "email"

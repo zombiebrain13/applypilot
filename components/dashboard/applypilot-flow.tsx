@@ -53,7 +53,16 @@ const EMPTY_CREDITS: CreditSummary = {
   paymentStatus: "not_configured"
 };
 type ConfidenceField = keyof ApplicationDetailsFieldConfidence;
-type AuthSeedField = "fullName" | "email" | "phone";
+type AuthSeedField =
+  | "fullName"
+  | "email"
+  | "phone"
+  | "currentLocation"
+  | "portfolioUrl"
+  | "linkedinUrl"
+  | "githubUrl"
+  | "preferredLocations"
+  | "remotePreference";
 type AutoApplyReviewSummary = {
   company: string;
   role: string;
@@ -422,12 +431,28 @@ function authApplicationDetails(user: ApplyPilotUser | null): Pick<ApplicationDe
   return {
     fullName: cleanText(user?.fullName),
     email: cleanText(user?.email),
-    phone: cleanText(user?.phone)
+    phone: cleanText(user?.phone),
+    currentLocation: cleanText(user?.currentLocation),
+    portfolioUrl: cleanText(user?.portfolioUrl),
+    linkedinUrl: cleanText(user?.linkedinUrl),
+    githubUrl: cleanText(user?.githubUrl),
+    preferredLocations: cleanText(user?.preferredLocations),
+    remotePreference: cleanText(user?.remotePreference)
   };
 }
 
 function hasAuthApplicationSeed(seed: Pick<ApplicationDetails, AuthSeedField>) {
-  return Boolean(seed.fullName || seed.email || seed.phone);
+  return Boolean(
+    seed.fullName ||
+    seed.email ||
+    seed.phone ||
+    seed.currentLocation ||
+    seed.portfolioUrl ||
+    seed.linkedinUrl ||
+    seed.githubUrl ||
+    seed.preferredLocations ||
+    seed.remotePreference
+  );
 }
 
 function mergeMissingApplicationDetails(base: ApplicationDetails, seed: Partial<ApplicationDetails>) {
@@ -473,7 +498,13 @@ function authFieldConfidence(seed: Pick<ApplicationDetails, AuthSeedField>): Par
   return {
     ...(seed.fullName ? { fullName: "medium" as const } : {}),
     ...(seed.email ? { email: "high" as const } : {}),
-    ...(seed.phone ? { phone: "medium" as const } : {})
+    ...(seed.phone ? { phone: "medium" as const } : {}),
+    ...(seed.currentLocation ? { currentLocation: "medium" as const } : {}),
+    ...(seed.portfolioUrl ? { portfolioUrl: "medium" as const } : {}),
+    ...(seed.linkedinUrl ? { linkedinUrl: "medium" as const } : {}),
+    ...(seed.githubUrl ? { githubUrl: "medium" as const } : {}),
+    ...(seed.preferredLocations ? { preferredLocations: "medium" as const } : {}),
+    ...(seed.remotePreference ? { remotePreference: "medium" as const } : {})
   };
 }
 

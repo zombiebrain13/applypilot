@@ -7,6 +7,12 @@ export type ApplyPilotUser = {
   email: string;
   fullName: string | null;
   phone?: string | null;
+  currentLocation?: string | null;
+  portfolioUrl?: string | null;
+  linkedinUrl?: string | null;
+  githubUrl?: string | null;
+  preferredLocations?: string | null;
+  remotePreference?: string | null;
   avatarUrl?: string | null;
   createdAt?: string | null;
   authMethod?: string | null;

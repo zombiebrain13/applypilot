@@ -34,6 +34,11 @@ type AuthTab = "sign-in" | "sign-up";
 export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
   const [authTab, setAuthTab] = useState<AuthTab>("sign-in");
   const [fullName, setFullName] = useState("");
+  const [signupPhone, setSignupPhone] = useState("");
+  const [signupLocation, setSignupLocation] = useState("");
+  const [signupPortfolioUrl, setSignupPortfolioUrl] = useState("");
+  const [signupLinkedinUrl, setSignupLinkedinUrl] = useState("");
+  const [signupGithubUrl, setSignupGithubUrl] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -153,7 +158,15 @@ export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
       password,
       options: {
         data: {
-          full_name: trimmedName
+          full_name: trimmedName,
+          name: trimmedName,
+          phone: signupPhone.trim(),
+          current_location: signupLocation.trim(),
+          portfolio_url: signupPortfolioUrl.trim(),
+          linkedin_url: signupLinkedinUrl.trim(),
+          github_url: signupGithubUrl.trim(),
+          preferred_locations: signupLocation.trim(),
+          remote_preference: "Remote allowed"
         },
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextUrl || "/dashboard")}`
       }
@@ -331,6 +344,10 @@ export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
                       placeholder="Your full name"
                     />
                   </div>
+
+                  <p className="ap-signin-sub">
+                    Optional CV details below help ApplyPilot prefill your application profile before you upload a CV.
+                  </p>
                 </>
               ) : null}
 
@@ -372,6 +389,69 @@ export function LoginClient({ devAuthPanel }: { devAuthPanel?: ReactNode }) {
                       type="password"
                       autoComplete="new-password"
                       placeholder="Confirm password"
+                    />
+                  </div>
+
+                  <label className="ap-signin-label" htmlFor="signup-phone">Phone</label>
+                  <div className="ap-signin-input-wrap" data-icon="☎">
+                    <input
+                      id="signup-phone"
+                      className="ap-signin-input"
+                      value={signupPhone}
+                      onChange={(event) => setSignupPhone(event.target.value)}
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="+91 98765 43210"
+                    />
+                  </div>
+
+                  <label className="ap-signin-label" htmlFor="signup-location">Location</label>
+                  <div className="ap-signin-input-wrap" data-icon="⌂">
+                    <input
+                      id="signup-location"
+                      className="ap-signin-input"
+                      value={signupLocation}
+                      onChange={(event) => setSignupLocation(event.target.value)}
+                      type="text"
+                      autoComplete="address-level2"
+                      placeholder="Bangalore, India"
+                    />
+                  </div>
+
+                  <label className="ap-signin-label" htmlFor="signup-portfolio">Portfolio URL</label>
+                  <div className="ap-signin-input-wrap" data-icon="↗">
+                    <input
+                      id="signup-portfolio"
+                      className="ap-signin-input"
+                      value={signupPortfolioUrl}
+                      onChange={(event) => setSignupPortfolioUrl(event.target.value)}
+                      type="text"
+                      autoComplete="url"
+                      placeholder="https://yourportfolio.com"
+                    />
+                  </div>
+
+                  <label className="ap-signin-label" htmlFor="signup-linkedin">LinkedIn URL</label>
+                  <div className="ap-signin-input-wrap" data-icon="in">
+                    <input
+                      id="signup-linkedin"
+                      className="ap-signin-input"
+                      value={signupLinkedinUrl}
+                      onChange={(event) => setSignupLinkedinUrl(event.target.value)}
+                      type="text"
+                      placeholder="https://linkedin.com/in/yourname"
+                    />
+                  </div>
+
+                  <label className="ap-signin-label" htmlFor="signup-github">GitHub URL</label>
+                  <div className="ap-signin-input-wrap" data-icon="{}">
+                    <input
+                      id="signup-github"
+                      className="ap-signin-input"
+                      value={signupGithubUrl}
+                      onChange={(event) => setSignupGithubUrl(event.target.value)}
+                      type="text"
+                      placeholder="https://github.com/yourname"
                     />
                   </div>
                 </>
