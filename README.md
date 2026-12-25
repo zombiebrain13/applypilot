@@ -23,7 +23,7 @@ ApplyPilot is a premium dark-mode MVP for portfolio-driven job matching, applica
 
 1. Copy `.env.local.example` to `.env.local`.
 2. Fill in your Supabase, OpenAI, and Razorpay keys. Supabase login only needs `NEXT_PUBLIC_SUPABASE_URL` plus either `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` or the legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Credit wallet creation needs `SUPABASE_SECRET_KEY`.
-3. Run the SQL in [supabase/schema.sql](/Users/steve/Documents/New project/supabase/schema.sql).
+3. Run the SQL in [supabase/schema.sql](supabase/schema.sql).
 4. Install dependencies and start the app:
 
 ```bash
@@ -55,7 +55,7 @@ Even when enabled, ApplyPilot must still require user confirmation, detect a sup
 
 ## Dependency Safety
 
-Before installing any new package, follow [CONTRIBUTING.md](/Users/steve/Documents/New project/CONTRIBUTING.md). ApplyPilot avoids typosquatting, slopsquatting, and unnecessary dependencies by requiring package-name verification, official source checks, npm page review, maintainer/repo review, publish/download checks, and a clear reason for every added package.
+Before installing any new package, follow [CONTRIBUTING.md](CONTRIBUTING.md). ApplyPilot avoids typosquatting, slopsquatting, and unnecessary dependencies by requiring package-name verification, official source checks, npm page review, maintainer/repo review, publish/download checks, and a clear reason for every added package.
 
 Run the local dependency guard with:
 
@@ -71,7 +71,7 @@ Before deployment, run the full QA gate:
 pnpm qa
 ```
 
-The tracked checklist lives in [docs/QA_CHECKLIST.md](/Users/steve/Documents/New project/docs/QA_CHECKLIST.md). QA uses fake CV fixtures only and must not submit real job applications.
+The tracked checklist lives in [docs/QA_CHECKLIST.md](docs/QA_CHECKLIST.md). QA uses fake CV fixtures only and must not submit real job applications.
 
 ## Production Auth Redirect Checklist
 
