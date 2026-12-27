@@ -64,7 +64,7 @@ Use a local dev server and a fake account or development test login only. Do not
 
 - Paste/upload each fixture from `tests/fixtures/cvs/`.
 - Confirm name, email, phone, location, portfolio, and LinkedIn/GitHub populate correctly.
-- Confirm no dirty values appear, including `Lemail@example.comT`, `https://example.com`, or truncated `.co` emails.
+- Confirm extraction cleanup removes malformed email fragments, invalid portfolio URLs, and truncated domain values.
 - Confirm Application Details form is prefilled.
 - Confirm missing fields show Missing/Confirm, not broken UI.
 - Edit an extracted field, save, refresh, and confirm the saved edit remains.
